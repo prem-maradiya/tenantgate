@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TenantGate dashboard</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<div class="viz-root">
+
+  <!-- ------------------------------------------------------------ login -->
+  <section id="login-view" class="login" hidden>
+    <form id="login-form" class="card login-card" autocomplete="on">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>TenantGate</div>
+      <p class="muted">Sign in to your tenant's dashboard.</p>
+      <label>Tenant <input name="tenant" required placeholder="acme" autocomplete="organization"></label>
+      <label>Email <input name="email" type="email" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <button type="submit" class="btn primary">Sign in</button>
+      <p id="login-error" class="error" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- -------------------------------------------------------------- app -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>TenantGate</div>
+      <nav class="tabs" aria-label="Sections">
+        <button data-tab="overview" class="tab active">Overview</button>
+        <button data-tab="evals" class="tab">Evals</button>
+        <button data-tab="requests" class="tab">Requests</button>
+        <button data-tab="keys" class="tab">API keys</button>
+      </nav>
+      <div class="who">
+        <span id="tenant-name" class="tenant-name"></span>
+        <span id="user-email" class="muted"></span>
+        <button id="logout" class="btn ghost">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- overview -->
+      <section id="tab-overview" class="tab-panel">
+        <div class="toolbar">
+          <h1>Overview</h1>
+          <div class="range" role="group" aria-label="Time range">
+            <button data-days="1" class="seg active">24 hours</button>
+            <button data-days="7" class="seg">7 days</button>
+            <button data-days="30" class="seg">30 days</button>
+          </div>
+        </div>
+        <div id="tiles" class="tiles"></div>
+        <div class="grid2">
+          <figure class="card chart-card">
+            <figcaption><h2>Traffic</h2><p class="muted">Requests answered by a model vs. served from cache</p></figcaption>
+            <div id="traffic-legend" class="legend"></div>
+            <div id="traffic-chart" class="chart"></div>
+            <details><summary>View as table</summary><div id="traffic-table"></div></details>
+          </figure>
+          <figure class="card chart-card">
+            <figcaption><h2>Average latency</h2><p class="muted">Gateway time per answered request, in ms</p></figcaption>
+            <div id="latency-chart" class="chart"></div>
+            <details><summary>View as table</summary><div id="latency-table"></div></details>
+          </figure>
+        </div>
+        <section class="card">
+          <h2>By model</h2>
+          <div id="models-table"></div>
+        </section>
+      </section>
+
+      <!-- evals -->
+      <section id="tab-evals" class="tab-panel" hidden>
+        <div class="toolbar"><h1>Evals</h1><span id="evaluator-note" class="muted"></span></div>
+        <section class="card">
+          <h2>Eval runs</h2>
+          <p class="muted">Each run sends a test dataset to one model and scores every answer. Run the same dataset on two models to compare them.</p>
+          <div id="runs-table"></div>
+        </section>
+        <section id="run-detail" class="card" hidden></section>
+        <details class="card new-run">
+          <summary><h2>Start a new eval run</h2></summary>
+          <form id="run-form" class="run-form">
+            <label>Name <input name="name" required value="Docs QA"></label>
+            <label>Model <select name="model" id="run-model"></select></label>
+            <fieldset>
+              <legend>Metrics</legend>
+              <label class="check"><input type="checkbox" name="metric" value="answer_relevancy" checked> Answer relevancy</label>
+              <label class="check"><input type="checkbox" name="metric" value="correctness" checked> Correctness <span class="muted">(needs expected_output)</span></label>
+              <label class="check"><input type="checkbox" name="metric" value="faithfulness" checked> Faithfulness <span class="muted">(needs context)</span></label>
+            </fieldset>
+            <label>Pass threshold <input name="threshold" type="number" min="0" max="1" step="0.05" value="0.5"></label>
+            <label class="wide">Test cases (JSON)
+              <textarea name="cases" rows="12" spellcheck="false" id="run-cases"></textarea>
+            </label>
+            <div class="wide form-actions">
+              <button type="submit" class="btn primary">Run eval</button>
+              <span id="run-form-msg" class="muted" role="status"></span>
+            </div>
+          </form>
+        </details>
+        <section class="card">
+          <h2>Live traffic checks</h2>
+          <p class="muted">A sample of real answers, scored in the background for relevancy.</p>
+          <div id="live-table"></div>
+        </section>
+      </section>
+
+      <!-- requests -->
+      <section id="tab-requests" class="tab-panel" hidden>
+        <div class="toolbar"><h1>Requests</h1><span class="muted">Latest 100, newest first</span></div>
+        <section class="card"><div id="requests-table"></div></section>
+      </section>
+
+      <!-- keys -->
+      <section id="tab-keys" class="tab-panel" hidden>
+        <div class="toolbar"><h1>API keys</h1></div>
+        <section class="card">
+          <form id="key-form" class="inline-form">
+            <label>New key name <input name="name" required placeholder="production-backend"></label>
+            <button type="submit" class="btn primary">Create key</button>
+          </form>
+          <div id="new-key" class="callout" hidden></div>
+          <div id="keys-table"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</div>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>
